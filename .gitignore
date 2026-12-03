@@ -1,0 +1,18 @@
+# veri setleri ve videolar
+datasets/
+uav_data/
+test_icin_sectiklerimiz/
+*.zip
+*.mp4
+videos/
+results_frames/
+
+# model ağırlıkları (ultralytics otomatik indiriyor)
+*.pt
+*.engine
+
+# ara çıktılar
+ref_ms.json
+runs/
+__pycache__/
+.DS_Store

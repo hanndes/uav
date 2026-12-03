@@ -1,0 +1,106 @@
+{
+ "annotations": {
+  "UAV123_10fps/anno/UAV123_10fps/att/bike1.txt": "ad5feebcc28e7757c0f377335675abfebc697ec82bed91a887067c61997b6891",
+  "UAV123_10fps/anno/UAV123_10fps/att/boat1.txt": "71d88a655b4e94ed988df2d1e02778cabb316813eba24e35d65fe578bee0dea2",
+  "UAV123_10fps/anno/UAV123_10fps/att/boat4.txt": "cc6e90ccedb44de37afdadacf11a0f1a3dff2831e5ed6979fdee742a0da42885",
+  "UAV123_10fps/anno/UAV123_10fps/att/boat9.txt": "bda3c2384e6b6454bf5bc3cb7ddd57a36996cf8f3c9a3c8e50c3e17d7f271516",
+  "UAV123_10fps/anno/UAV123_10fps/att/car12.txt": "284e7c6a6712f2f9ee3713b01dca82048c14c22a447bd20408d1507f8597c904",
+  "UAV123_10fps/anno/UAV123_10fps/att/car18.txt": "e700218b684038b8f5115b2a5af8c3d6a2f447e0583c9188f19d91d9dc8133ab",
+  "UAV123_10fps/anno/UAV123_10fps/att/car1_s.txt": "a34dc513b284563356146ef6c974bb3856db93dd6c8d598cabbecfc3410ef04e",
+  "UAV123_10fps/anno/UAV123_10fps/att/car4.txt": "157a2d2520dff80c45026d63cc879e283e4b36125bf4a9abff4e1b7e42fa1992",
+  "UAV123_10fps/anno/UAV123_10fps/att/car7.txt": "f83d8c126bcff72f950d19eb79828277bf3b98ea471785c8d77dc141bad6657e",
+  "UAV123_10fps/anno/UAV123_10fps/att/person1.txt": "e920e277539959e0489e756d706e6eee2c92b51708459b0d5a143324f209695e",
+  "UAV123_10fps/anno/UAV123_10fps/att/person10.txt": "61f7b88bc4cbb00afdc2083e2e25ec4b87cd2b28ee90e48bb58346f98f35165e",
+  "UAV123_10fps/anno/UAV123_10fps/att/person13.txt": "a692b9b7020469cdaf08ad7d84ff87036da56f4742dbdf62023c6486196f92c0",
+  "UAV123_10fps/anno/UAV123_10fps/att/person16.txt": "40b9b1323bf20a270d963e188a197c6025a0279060e91e6a1dc8a9208fddd5e1",
+  "UAV123_10fps/anno/UAV123_10fps/att/wakeboard2.txt": "e700218b684038b8f5115b2a5af8c3d6a2f447e0583c9188f19d91d9dc8133ab",
+  "UAV123_10fps/anno/UAV123_10fps/bike1.txt": "e6b260a38661ab2740bd17bd421bc4d4104b985f66d3f6be687c6f1fef5c6426",
+  "UAV123_10fps/anno/UAV123_10fps/boat1.txt": "a852ad3eca8d380da6bd4c6cfe7c7e503d0eb7c41e68c0c4cf56791be996344b",
+  "UAV123_10fps/anno/UAV123_10fps/boat4.txt": "1790c5422083602ecbc781e934da68e07638943cd7637db82470ab65b2cffc9c",
+  "UAV123_10fps/anno/UAV123_10fps/boat9.txt": "438c4d0ad7b4dad4ea71d4fe2b4ee37f441ab9397506c02bd8090aa3f56829f5",
+  "UAV123_10fps/anno/UAV123_10fps/car12.txt": "4cf8ff6321393a86b1f5cf4c70c7120fa0f92349ae93098554dedf9d1043f2a6",
+  "UAV123_10fps/anno/UAV123_10fps/car18.txt": "7d06a83062179da61aea7c5b304a5d952be56e6d6ddac952ee190bb2bdb28a98",
+  "UAV123_10fps/anno/UAV123_10fps/car1_s.txt": "7969f3d5222ac6eff2d8d11f5bc35ffba53d8426d67014b722e98c8712ef5a0e",
+  "UAV123_10fps/anno/UAV123_10fps/car4.txt": "33baa6c7349f1fe1937aeb084844591f59849259c764a237ee221d858dfc2474",
+  "UAV123_10fps/anno/UAV123_10fps/car7.txt": "937d2d0a16e63dde5a062540c900197d803305d340bf2f4f5d0a00d17124ebc2",
+  "UAV123_10fps/anno/UAV123_10fps/person1.txt": "cb859ae52e324497af412b65971b930422aca28dd2421dbcfce186eb20036876",
+  "UAV123_10fps/anno/UAV123_10fps/person10.txt": "1ce8984a6a9154e8774312996b8e771ed914237ebbc0bccfadd767f4b44f0112",
+  "UAV123_10fps/anno/UAV123_10fps/person13.txt": "608e861ba22b9f30c6e829ff2f4939f7f6e080a6c315f417942b25bf3b989973",
+  "UAV123_10fps/anno/UAV123_10fps/person16.txt": "93debbaafd10dbd0119fda46c5aa046b4a94aa602c9d06f9c4b2b366f4d80a55",
+  "UAV123_10fps/anno/UAV123_10fps/wakeboard2.txt": "823b28cc62d9eeb6296ede1bf6e27960abbcf14d35b7e53be4cb87a7c72b76fd"
+ },
+ "folders": {
+  "UAV123_10fps/anno/UAV123_10fps": {
+   "bytes": 77683,
+   "n_files": 14
+  },
+  "UAV123_10fps/anno/UAV123_10fps/att": {
+   "bytes": 336,
+   "n_files": 14
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/bike1": {
+   "bytes": 107268936,
+   "n_files": 1029
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/boat1": {
+   "bytes": 25638477,
+   "n_files": 301
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/boat4": {
+   "bytes": 21598756,
+   "n_files": 185
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/boat9": {
+   "bytes": 49492695,
+   "n_files": 467
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/car12": {
+   "bytes": 25722438,
+   "n_files": 167
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/car18": {
+   "bytes": 33025467,
+   "n_files": 403
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/car1_s": {
+   "bytes": 113502656,
+   "n_files": 492
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/car4": {
+   "bytes": 63004386,
+   "n_files": 449
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/car7": {
+   "bytes": 46081968,
+   "n_files": 345
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/person1": {
+   "bytes": 27446890,
+   "n_files": 267
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/person10": {
+   "bytes": 44286012,
+   "n_files": 341
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/person13": {
+   "bytes": 47868098,
+   "n_files": 295
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/person16": {
+   "bytes": 69157052,
+   "n_files": 383
+  },
+  "UAV123_10fps/data_seq/UAV123_10fps/wakeboard2": {
+   "bytes": 22571793,
+   "n_files": 245
+  },
+  "drone_detection_dataset/Video_IR": {
+   "bytes": 1570801,
+   "n_files": 4
+  },
+  "drone_detection_dataset/Video_V": {
+   "bytes": 8337674,
+   "n_files": 4
+  }
+ }
+}

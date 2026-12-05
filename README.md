@@ -63,39 +63,71 @@ Hata yoksa B'ye geç.
 
 ### B. Tüm YOLOE sürümlerini çalıştır (asıl test)
 
-**Başlamadan önce (hız ölçümleri adil olsun diye):**
-- Bilgisayar **şarja takılı** olsun, koşu bitene kadar çıkarma. Pilin yüzde kaçta olduğu önemli değil.
-- **Enerji modunu sabit tut** (Mac'te Yüksek Güç önerilir), koşu ortasında değiştirme.
-- Video, ağır tarayıcı sekmeleri, GitHub Desktop gibi arka plan uygulamalarını **kapat**. Koşu sürerken başka iş yapma.
-- Bilgisayar sıcaksa birkaç dakika soğumasını bekle. Sert, düz bir yüzeyde çalıştır.
+Doğruluk sonuçları (mIoU, Success, Recall) donanımdan ve koşullardan etkilenmez: model deterministiktir, **bir kez** koşmak yeterli.
+Hız sonuçları (Latency, FPS, hız oranı) ise ısınmaya ve arka plan işlerine duyarlıdır; aşağıdaki adımlar bunun için.
 
-Doğruluk sonuçları (Success, Recall, mIoU) bunlardan etkilenmez, yalnız hız (Latency, FPS, hız oranı) etkilenir.
+#### 0. Hazırlık
+- Bilgisayar **şarja takılı**, Mac'te **Düşük Güç Modu kapalı**. Enerji modunu koşu boyunca değiştirme.
+- Terminal dışındaki **tüm uygulamaları kapat** (tarayıcı, GitHub Desktop, IDE...). Koşu sürerken bilgisayarı kullanma.
+- Bilgisayar **soğuk** olsun. Sert, düz bir yüzeyde çalıştır.
 
-**Önerilen yol: modelleri tek tek, aralarda soğutarak çalıştır.** Bilgisayar uzun koşuda ısınıp yavaşlayabilir;
-böylece her model soğuk başlar. Komutlar arasında 5-10 dakika bekle (kasa ılık / fan sustuysa yeterli):
+#### 1. Terminali hazırla
+Tüm komutları **aynı terminal penceresinde** çalıştır; terminali kapatırsan bu adımı tekrarla.
 ```bash
-caffeinate -i python3 eval_vp.py --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
-caffeinate -i python3 eval_vp.py --model yoloe-v8m-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
-caffeinate -i python3 eval_vp.py --model yoloe-11s-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
-caffeinate -i python3 eval_vp.py --model yoloe-11m-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
-caffeinate -i python3 eval_vp.py --model yoloe-26s-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
-caffeinate -i python3 eval_vp.py --model yoloe-26m-seg.pt --tester "Ad Soyad" --out results_yoloe_tek.tsv
+cd ~/Documents/GitHub/uav && export DATA_ROOT=<uav_data klasörünün yolu>
 ```
+Veri proje içindeyse (`uav/uav_data`) `export` kısmı gerekmez. UAV123 klasörünün adı `UAV123_10fps` değilse
+aşağıdaki UAV123 komutlarına `--root <UAV123 klasörünün yolu>` ekle.
 
-**Alternatif: hepsi tek komutta** (arada soğuma yok, sona doğru bilgisayar ısınabilir):
+#### 2. Isınma (sonucu kullanılmaz)
+İlk koşulan model GPU henüz ısınmadığı için haksız biçimde yavaş ölçülebiliyor (Kaggle T4'te görüldü). Önce bir ısınma koşusu yap:
 ```bash
-caffeinate -i bash run_yoloe_versions.sh "Ad Soyad"
+python3 eval_vp.py --model yoloe-11s-seg.pt --seqs car7 --tester "Ad Soyad" --out isinma.tsv
 ```
+YOLOv8n hız referansı da bu koşuda ölçülüp `ref_ms.json`'a kaydedilir. Bitince **5 dakika bekle**.
 
-- `caffeinate -i` (macOS) koşu boyunca bilgisayarın uykuya geçmesini engeller. Linux'ta bu kısmı yazma.
-- Her komut 14 sekansın hepsini dener. `boat9` yalnız ilk 90 karesiyle koşar (tabloda `boat9:90`); ayar `eval_vp.py` başındaki `FRAME_LIMITS` listesinde.
-- Süre bilgisayarına göre değişir; `m` modeller `s` modellerden daha uzun sürer.
-- Sonuçlar `results_yoloe_tek.tsv` dosyasının **sonuna eklenir**, üstüne yazılmaz: her model için 14 sekans satırı +
-  1 `ORTALAMA (14 sekans)` satırı, 6 model x 15 = 90 satır. Ortalama sekansları eşit ağırlıkla alır (kare sayısına bakmaz);
-  Peak VRAM sütununda ortalama değil en yüksek değer vardır. Bu ortalama yalnız seçili 14 sekans içindir, tüm UAV123 için değil.
-  Aynı modeli iki kez çalıştırırsan satırları da iki kez eklenir; temiz başlamak için önce dosyayı sil.
-- YOLOv8n hız referansı ilk komutta bir kez ölçülür, sonrakiler `ref_ms.json`'dan okur.
-- Bir model hata verirse (tek tek çalıştırırken) sadece o komut durur; betikte ise `HATA: ...` yazıp sıradakine geçer.
+#### 3. Asıl koşular (doğruluk + hız)
+Her komut önce UAV123'ü (14 sekans), sonra Drone Detection Dataset'i (6 video) koşar. Komutlar arasında **5-10 dakika bekle**
+(kasa ılık / fan sustuysa yeterli). Bir komut bitmeden (komut satırı geri gelmeden) sonrakine geçme.
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-v8m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-v8m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-11s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-11s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-11m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-11m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-26s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-26s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+```bash
+caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-26m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-26m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
+```
+Son modelden sonra **10 dakika bekle**.
+
+#### 4. Hız tekrarı (dönüşümlü, tek komut, ~2 saat)
+Tek koşunun hızı o anki koşullardan etkilenebilir. Bu yüzden her model 2 sekansta **3 kez** daha koşulur ve medyan raporlanır.
+Aynı modeli art arda 3 kez değil, **dönüşümlü** koşuyoruz (tur 1: 6 model sırayla, tur 2: 6 model, tur 3: 6 model):
+ısınma ve arka plan etkisi tek bir modele yığılmaz, bütün modellere eşit dağılır. Her koşudan sonra 5 dakika boşta beklenir (soğuma).
+```bash
+caffeinate -i sh -c 'for tur in 1 2 3; do for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur: $m ==="; python3 eval_vp.py --model $m --seqs car7 person1 --tester "Ad Soyad" --out results_mac_hiz_tekrar.tsv; sleep 300; done; done'
+```
+Kendi kendine ilerler; bitene kadar bilgisayarı kullanma. `caffeinate -i` uykuyu engeller ama soğumayı engellemez; bekleme sırasında ekran kararabilir.
+
+#### Notlar
+- `caffeinate -i` (macOS) koşu boyunca bilgisayarın uykuya geçmesini engeller. Linux'ta `caffeinate -i sh -c '...'` yerine yalnız tırnak içini çalıştır.
+- Mac dışında koşuyorsan dosya adlarındaki `mac` kısmını cihazına göre değiştir (ör. `results_t4_uav123.tsv`).
+- `boat9` yalnız ilk 90 karesiyle koşar (tabloda `boat9:90`); ayar `eval_vp.py` başındaki `FRAME_LIMITS` listesinde.
+- Sonuçlar dosyaların **sonuna eklenir**, üstüne yazılmaz. Her model için sekans satırları + 1 `ORTALAMA (N sekans)` satırı yazılır
+  (UAV123: 6 x 15 = 90 satır, Drone Detection: 6 x 7 = 42 satır). Ortalama sekansları eşit ağırlıkla alır (kare sayısına bakmaz);
+  Peak VRAM sütununda ortalama değil en yüksek değer vardır. Bu ortalama yalnız seçili sekanslar içindir, tüm UAV123 için değil.
+- Aynı modeli iki kez çalıştırırsan satırları da iki kez eklenir; temiz başlamak için önce dosyayı sil.
+- Bir komut hata verirse sonrakine geçme, hatayı kontrol et.
+- Sonunda oluşan dosyalar: `results_mac_uav123.tsv`, `results_mac_dronedet.tsv`, `results_mac_hiz_tekrar.tsv` (ve silinebilir `isinma.tsv`).
 
 ### C. İstersen tek bir modeli ya da birkaç sekansı çalıştır
 ```bash
@@ -130,7 +162,7 @@ Etiket olmadığı için doğruluk metriği çıkmaz. `--init_box` ilk karedeki 
 | Ne | Nerede | Not |
 |---|---|---|
 | Sekans başına özet (tek satır) | terminal | |
-| Sekans başına özet satırı (19 sütun) | `results.tsv` ya da `results_yoloe_tek.tsv` | Her çalıştırmada sonuna eklenir, eskisi silinmez. Kendi dosyan için `--out results_adin.tsv` |
+| Sekans başına özet satırı (19 sütun) | `results_mac_uav123.tsv`, `results_mac_dronedet.tsv` (varsayılan `results.tsv`) | Her çalıştırmada sonuna eklenir, eskisi silinmez. Kendi dosyan için `--out results_adin.tsv` |
 | Model ortalaması | aynı dosyada `ORTALAMA (N sekans)` satırı | Birden fazla sekans koşunca model sonunda eklenir |
 | Kare kare sonuç | `results_frames/<model>/<sekans>.tsv` | Her koşuda otomatik. Aynı model + sekans tekrar koşarsa **üzerine yazılır** (yalnız son koşu kalır) |
 | Kutulu çıktı videosu | `videos/<sekans>_<model>.mp4` | Yalnız zorlanılan sekanslar: `car12`, `car1_s`, `person13`, `boat9`. Tekrar koşarsa üzerine yazılır |

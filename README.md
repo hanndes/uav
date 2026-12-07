@@ -64,7 +64,8 @@ Hata yoksa B'ye geç.
 ### B. Tüm YOLOE sürümlerini çalıştır (asıl test)
 
 Doğruluk sonuçları (mIoU, Success, Recall) donanımdan ve koşullardan etkilenmez: model deterministiktir, **bir kez** koşmak yeterli.
-Hız sonuçları (Latency, FPS, hız oranı) ise ısınmaya ve arka plan işlerine duyarlıdır; aşağıdaki adımlar bunun için.
+Hız sonuçları (Latency, FPS, hız oranı) ise ısınmaya ve arka plan işlerine duyarlıdır; bu yüzden her model 5 kez koşulur ve
+aşağıdaki koşullara uyulur.
 
 #### 0. Hazırlık
 - Bilgisayar **şarja takılı**. Mac'te **Enerji Modu: Yüksek Güç** (pil menüsü; Pro/Max çipli MacBook Pro'larda var, yoksa en azından
@@ -88,48 +89,31 @@ python3 eval_vp.py --model yoloe-11s-seg.pt --seqs car7 --tester "Ad Soyad" --ou
 ```
 YOLOv8n hız referansı da bu koşuda ölçülüp `ref_ms.json`'a kaydedilir. Bitince **5 dakika bekle**.
 
-#### 3. Asıl koşular (doğruluk + hız)
-Her komut önce UAV123'ü (14 sekans), sonra Drone Detection Dataset'i (6 video) koşar. Komutlar arasında **5-10 dakika bekle**
-(kasa ılık / fan sustuysa yeterli). Bir komut bitmeden (komut satırı geri gelmeden) sonrakine geçme.
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-v8m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-v8m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-11s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-11s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-11m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-11m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-26s-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-26s-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-```bash
-caffeinate -i sh -c 'python3 eval_vp.py --model yoloe-26m-seg.pt --tester "Ad Soyad" --out results_mac_uav123.tsv && python3 eval_vp.py --dataset dronedet --model yoloe-26m-seg.pt --tester "Ad Soyad" --out results_mac_dronedet.tsv'
-```
-Son modelden sonra **10 dakika bekle**.
+#### 3. Asıl koşular: 5 tur, dönüşümlü (tek komut, ~6-7 saat)
+Her model **5 kez** koşulur, sonuçlar **ortalama ± standart sapma** olarak raporlanır. Doğruluk 5 turda aynı çıkmalıdır
+(model deterministik); turlar arasında değişen hızdır.
 
-#### 4. Hız tekrarı (dönüşümlü, tek komut, ~2 saat)
-Tek koşunun hızı o anki koşullardan etkilenebilir. Bu yüzden her model 2 sekansta **3 kez** daha koşulur ve medyan raporlanır.
-Aynı modeli art arda 3 kez değil, **dönüşümlü** koşuyoruz (tur 1: 6 model sırayla, tur 2: 6 model, tur 3: 6 model):
-ısınma ve arka plan etkisi tek bir modele yığılmaz, bütün modellere eşit dağılır. Her koşudan sonra 5 dakika boşta beklenir (soğuma).
+- **Dönüşümlü:** Aynı modeli 5 kez art arda değil, her turda 6 modeli sırayla koşuyoruz. Zamanla değişen koşullar
+  (ısınma, arka plan işleri) tek bir modele yığılmaz, bütün modellere eşit dağılır.
+- **Soğuma:** Her model koşusundan sonra 5 dakika boşta beklenir (`sleep 300`).
+- **Videolar** yalnız 1. turda kaydedilir; video yazma süresi hız ölçümüne girmez, yalnız toplam süreyi kısaltır.
+- Her tur ayrı dosyaya yazılır; tüm ekran çıktısı `kosu_log.txt`'ye de kaydedilir.
+
 ```bash
-caffeinate -i sh -c 'for tur in 1 2 3; do for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur: $m ==="; python3 eval_vp.py --model $m --seqs car7 person1 --tester "Ad Soyad" --out results_mac_hiz_tekrar.tsv; sleep 300; done; done'
+caffeinate -i sh -c 'for tur in 1 2 3 4 5; do if [ $tur -gt 1 ]; then V=--no_video; else V=; fi; for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --model $m $V --tester "Ad Soyad" --out results_mac_uav123_tur$tur.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Ad Soyad" --out results_mac_dronedet_tur$tur.tsv; sleep 300; done; done' 2>&1 | tee kosu_log.txt
 ```
-Kendi kendine ilerler; bitene kadar bilgisayarı kullanma. `caffeinate -i` uykuyu engeller ama soğumayı engellemez; bekleme sırasında ekran kararabilir.
+Kendi kendine ilerler; bitene kadar bilgisayarı kullanma. Gece çalıştırılabilir.
 
 #### Notlar
 - `caffeinate -i` (macOS) koşu boyunca bilgisayarın uykuya geçmesini engeller. Linux'ta `caffeinate -i sh -c '...'` yerine yalnız tırnak içini çalıştır.
 - Mac dışında koşuyorsan dosya adlarındaki `mac` kısmını cihazına göre değiştir (ör. `results_t4_uav123.tsv`).
 - `boat9` yalnız ilk 90 karesiyle koşar (tabloda `boat9:90`); ayar `eval_vp.py` başındaki `FRAME_LIMITS` listesinde.
 - Sonuçlar dosyaların **sonuna eklenir**, üstüne yazılmaz. Her model için sekans satırları + 1 `ORTALAMA (N sekans)` satırı yazılır
-  (UAV123: 6 x 15 = 90 satır, Drone Detection: 6 x 7 = 42 satır). Ortalama sekansları eşit ağırlıkla alır (kare sayısına bakmaz);
+  (her tur dosyası: UAV123 6 x 15 = 90 satır, Drone Detection 6 x 7 = 42 satır). Ortalama sekansları eşit ağırlıkla alır (kare sayısına bakmaz);
   Peak VRAM sütununda ortalama değil en yüksek değer vardır. Bu ortalama yalnız seçili sekanslar içindir, tüm UAV123 için değil.
-- Aynı modeli iki kez çalıştırırsan satırları da iki kez eklenir; temiz başlamak için önce dosyayı sil.
+- Komutu yarıda kesip yeniden başlatırsan satırlar iki kez eklenir; yeniden başlatmadan önce `results_mac_*_tur*.tsv` dosyalarını sil.
 - Bir komut hata verirse sonrakine geçme, hatayı kontrol et.
-- Sonunda oluşan dosyalar: `results_mac_uav123.tsv`, `results_mac_dronedet.tsv`, `results_mac_hiz_tekrar.tsv` (ve silinebilir `isinma.tsv`).
+- Sonunda oluşan dosyalar: `results_mac_uav123_tur1..5.tsv`, `results_mac_dronedet_tur1..5.tsv`, `kosu_log.txt` (ve silinebilir `isinma.tsv`).
 
 ### C. İstersen tek bir modeli ya da birkaç sekansı çalıştır
 ```bash

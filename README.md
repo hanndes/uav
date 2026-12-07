@@ -103,6 +103,8 @@ Her model **5 kez** koşulur, sonuçlar **ortalama ± standart sapma** olarak ra
 caffeinate -i sh -c 'for tur in 1 2 3 4 5; do if [ $tur -gt 1 ]; then V=--no_video; else V=; fi; for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --model $m $V --tester "Ad Soyad" --out results_mac_uav123_tur$tur.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Ad Soyad" --out results_mac_dronedet_tur$tur.tsv; sleep 300; done; done' 2>&1 | tee kosu_log.txt
 ```
 Kendi kendine ilerler; bitene kadar bilgisayarı kullanma. Gece çalıştırılabilir.
+Turları farklı günlerde ayrı ayrı koşmak istersen her tur için ayrı komut `KOSU_ADIMLARI.md`'de; başka bir gün
+devam ederken önce hazırlık, terminal ve ısınma adımlarını tekrarla.
 
 #### Notlar
 - `caffeinate -i` (macOS) koşu boyunca bilgisayarın uykuya geçmesini engeller. Linux'ta `caffeinate -i sh -c '...'` yerine yalnız tırnak içini çalıştır.

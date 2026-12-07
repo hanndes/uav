@@ -77,9 +77,11 @@ aşağıdaki koşullara uyulur.
 #### 1. Terminali hazırla
 Tüm komutları **aynı terminal penceresinde** çalıştır; terminali kapatırsan bu adımı tekrarla.
 ```bash
-cd ~/Documents/GitHub/uav && export DATA_ROOT=<uav_data klasörünün yolu>
+cd ~/Documents/GitHub/uav && export DATA_ROOT=<uav_data klasörünün yolu> && export OUT=sonuclar/<ad>_<cihaz> && mkdir -p $OUT
 ```
-Veri proje içindeyse (`uav/uav_data`) `export` kısmı gerekmez. UAV123 klasörünün adı `UAV123_10fps` değilse
+`OUT` senin sonuç klasörün (ör. `sonuclar/ayse_rtx3060`, `sonuclar/hande_m5pro`); bütün sonuç dosyaları oraya yazılır,
+böylece ekipte kimsenin dosyası birbirine karışmaz (bkz. "Sonuçlar nereye yazılır").
+Veri proje içindeyse (`uav/uav_data`) `DATA_ROOT` kısmı gerekmez. UAV123 klasörünün adı `UAV123_10fps` değilse
 aşağıdaki UAV123 komutlarına `--root <UAV123 klasörünün yolu>` ekle.
 
 #### 2. Isınma (sonucu kullanılmaz)
@@ -100,22 +102,22 @@ Her model **5 kez** koşulur, sonuçlar **ortalama ± standart sapma** olarak ra
 - Her tur ayrı dosyaya yazılır; tüm ekran çıktısı `kosu_log.txt`'ye de kaydedilir.
 
 ```bash
-caffeinate -i sh -c 'for tur in 1 2 3 4 5; do if [ $tur -gt 1 ]; then V=--no_video; else V=; fi; for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --model $m $V --tester "Ad Soyad" --out results_mac_uav123_tur$tur.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Ad Soyad" --out results_mac_dronedet_tur$tur.tsv; sleep 300; done; done' 2>&1 | tee kosu_log.txt
+caffeinate -i sh -c 'for tur in 1 2 3 4 5; do if [ $tur -gt 1 ]; then V=--no_video; else V=; fi; for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur $tur/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --model $m $V --tester "Ad Soyad" --out $OUT/results_uav123_tur$tur.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Ad Soyad" --out $OUT/results_dronedet_tur$tur.tsv; sleep 300; done; done' 2>&1 | tee kosu_log.txt
 ```
 Kendi kendine ilerler; bitene kadar bilgisayarı kullanma. Gece çalıştırılabilir.
-Turları farklı günlerde ayrı ayrı koşmak istersen her tur için ayrı komut `KOSU_ADIMLARI.md`'de; başka bir gün
-devam ederken önce hazırlık, terminal ve ısınma adımlarını tekrarla.
+Turları farklı günlerde ayrı ayrı koşmak istersen tur başına ayrı komut örneği `KOSU_ADIMLARI.md`'de
+(Tur 3-5'te model sırası değiştirilerek sıra etkisi dengelenmiştir); başka bir gün devam ederken önce hazırlık, terminal ve
+ısınma adımlarını tekrarla.
 
 #### Notlar
 - `caffeinate -i` (macOS) koşu boyunca bilgisayarın uykuya geçmesini engeller. Linux'ta `caffeinate -i sh -c '...'` yerine yalnız tırnak içini çalıştır.
-- Mac dışında koşuyorsan dosya adlarındaki `mac` kısmını cihazına göre değiştir (ör. `results_t4_uav123.tsv`).
 - `boat9` yalnız ilk 90 karesiyle koşar (tabloda `boat9:90`); ayar `eval_vp.py` başındaki `FRAME_LIMITS` listesinde.
 - Sonuçlar dosyaların **sonuna eklenir**, üstüne yazılmaz. Her model için sekans satırları + 1 `ORTALAMA (N sekans)` satırı yazılır
   (her tur dosyası: UAV123 6 x 15 = 90 satır, Drone Detection 6 x 7 = 42 satır). Ortalama sekansları eşit ağırlıkla alır (kare sayısına bakmaz);
   Peak VRAM sütununda ortalama değil en yüksek değer vardır. Bu ortalama yalnız seçili sekanslar içindir, tüm UAV123 için değil.
-- Komutu yarıda kesip yeniden başlatırsan satırlar iki kez eklenir; yeniden başlatmadan önce `results_mac_*_tur*.tsv` dosyalarını sil.
+- Komutu yarıda kesip yeniden başlatırsan satırlar iki kez eklenir; yeniden başlatmadan önce o turun `$OUT/results_*_turN.tsv` dosyalarını sil.
 - Bir komut hata verirse sonrakine geçme, hatayı kontrol et.
-- Sonunda oluşan dosyalar: `results_mac_uav123_tur1..5.tsv`, `results_mac_dronedet_tur1..5.tsv`, `kosu_log.txt` (ve silinebilir `isinma.tsv`).
+- Sonunda `$OUT` içinde: `results_uav123_tur1..5.tsv`, `results_dronedet_tur1..5.tsv`. Proje kökünde: `kosu_log.txt` ve silinebilir `isinma.tsv` (ikisi de repoya gönderilmez).
 
 ### C. İstersen tek bir modeli ya da birkaç sekansı çalıştır
 ```bash
@@ -130,7 +132,7 @@ python3 eval_vp.py --model yoloe-11s-seg.pt --seqs boat9:100 --tester "Ad Soyad"
 `drone_detection_dataset` içindeki videolar `_LABELS.mat` anotasyonlarıyla UAV123 gibi değerlendirilir: görsel istem
 ilk karedeki gerçek kutudan verilir, sonraki karelerde mIoU / Success / Precision / Recall hesaplanır. Elle kutu seçmek gerekmez.
 ```bash
-caffeinate -i python3 eval_vp.py --dataset dronedet --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out results_dronedet.tsv
+caffeinate -i python3 eval_vp.py --dataset dronedet --model yoloe-v8s-seg.pt --tester "Ad Soyad" --out $OUT/results_dronedet.tsv
 ```
 - `--seqs` verilmezse tek hedefli 6 video koşar: `IR_AIRPLANE_062 IR_DRONE_137 IR_HELICOPTER_054 V_DRONE_047 V_DRONE_078 V_HELICOPTER_061`.
 - İki kuş videosu (`IR_BIRD_018`, `V_BIRD_005`) birden fazla kuş içerdiği için atlanır (tek hedef değerlendirmesine uymaz;
@@ -145,12 +147,33 @@ python3 eval_vp.py --dataset video --seqs <video yolu, DATA_ROOT'a göre> --init
 ```
 Etiket olmadığı için doğruluk metriği çıkmaz. `--init_box` ilk karedeki hedefin kutusu (sol üst x, y, genişlik, yükseklik).
 
+### F. YOLOE + DINOv2 doğrulayıcı (`eval_dino.py`, ön deney)
+YOLOE adayları bulur, DINOv2 aralarından seçer. Veri, görsel istem, metrikler ve tablo sütunları `eval_vp.py` ile aynıdır;
+yalnız seçim adımı farklıdır. DINO'lu Success en fazla YOLOE'nin Recall'u kadar olabilir (DINO yalnız adaylar arasından seçer).
+
+Seçim kuralları (`--select`):
+- `dino`: yalnız DINO benzerliği; ilk karedeki hedefe en çok benzeyen aday.
+- `fusion`: YOLOE güveni ve DINO benzerliği her karede 0-1'e ölçeklenip ağırlıklı toplanır (`--w`, varsayılan 0.5).
+- `gate`: YOLOE emin ise (en iyi iki adayın güven farkı >= `--gate`, varsayılan 0.2) YOLOE'nin seçimi, değilse DINO.
+
+DINO boyutu (`--verifier`): `dinov2_vits14` (küçük), `dinov2_vitb14` (orta). İlk kullanımda torch.hub ile indirilir.
+```bash
+python3 eval_dino.py --model yoloe-26s-seg.pt --verifier dinov2_vits14 --select fusion --no_video --tester "Ad Soyad" --out $OUT/results_dino_uav123.tsv
+python3 eval_dino.py --dataset dronedet --model yoloe-26s-seg.pt --verifier dinov2_vits14 --select fusion --tester "Ad Soyad" --out $OUT/results_dino_dronedet.tsv
+```
+Doğruluğa bakılan bir ön deney olduğu için 5 tur ve koşu koşulları gerekmez; süreler kaba fikir verir (Latency = YOLOE + DINO).
+Kare kare kayıtlar `results_frames/<model>_<dino>[_<kural>]/` klasörüne yazılır, `eval_vp.py`'ninkilerin üzerine yazmaz.
+
 ## Sonuçlar nereye yazılır
+
+**Kural: herkes kendi sonuçlarını `sonuclar/<ad>_<cihaz>/` klasörüne koyar** (ör. `sonuclar/hande_m5pro/`,
+`sonuclar/hande_kaggle_t4/`). Komutlarda `--out $OUT/...` kullan (`OUT`, B.1 adımında tanımlanır). Kök klasöre sonuç dosyası bırakma.
+Örnek koşu notu: kökteki `KOSU_ADIMLARI.md` (Hande'nin Mac'i için; komutlar `sonuclar/hande_m5pro/`'ya yazar).
 
 | Ne | Nerede | Not |
 |---|---|---|
 | Sekans başına özet (tek satır) | terminal | |
-| Sekans başına özet satırı (19 sütun) | `results_mac_uav123.tsv`, `results_mac_dronedet.tsv` (varsayılan `results.tsv`) | Her çalıştırmada sonuna eklenir, eskisi silinmez. Kendi dosyan için `--out results_adin.tsv` |
+| Sekans başına özet satırı (19 sütun) | `--out` ile verdiğin dosya: `sonuclar/<ad>_<cihaz>/results_*.tsv` (verilmezse kökte `results.tsv`) | Her çalıştırmada sonuna eklenir, eskisi silinmez |
 | Model ortalaması | aynı dosyada `ORTALAMA (N sekans)` satırı | Birden fazla sekans koşunca model sonunda eklenir |
 | Kare kare sonuç | `results_frames/<model>/<sekans>.tsv` | Her koşuda otomatik. Aynı model + sekans tekrar koşarsa **üzerine yazılır** (yalnız son koşu kalır) |
 | Kutulu çıktı videosu | `videos/<sekans>_<model>.mp4` | Yalnız zorlanılan sekanslar: `car12`, `car1_s`, `person13`, `boat9`. Tekrar koşarsa üzerine yazılır |
@@ -183,5 +206,5 @@ Video listesi `eval_vp.py` başındaki `VIDEO_SEQS`'te. `--save_video` tüm seka
 Hedefin kadrajda olmadığı kareler (anotasyonda NaN / exist=0) metriklere girmez.
 
 ## Repoya gönderme
-Veri klasörü (`uav_data`), videolar ve model ağırlıkları repoda tutulmaz (`.gitignore`). Yalnız kod, `data_manifest.json` ve
-sonuç dosyaları gönderilir.
+Veri klasörü (`uav_data`), videolar, kare kare sonuçlar, model ağırlıkları, `kosu_log*.txt` ve `isinma.tsv` repoda tutulmaz
+(`.gitignore`). Yalnız kod, `data_manifest.json` ve `sonuclar/` altındaki kendi klasörün gönderilir.

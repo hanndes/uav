@@ -14,3 +14,7 @@ ref_ms.json
 runs/
 __pycache__/
 .DS_Store
+# koşu ekran çıktıları ve ısınma koşusu (sonuçlar sonuclar/<ad>_<cihaz>/ içinde)
+kosu_log*.txt
+isinma.tsv
+.idea/

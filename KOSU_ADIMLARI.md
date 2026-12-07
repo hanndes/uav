@@ -49,6 +49,8 @@ Her tur 6 modeli sırayla koşar; her model önce UAV123'ü (14 sekans), sonra D
   soğumayı engellemez; bekleme sırasında ekran kararabilir.
 - **Videolar:** Kutulu çıktı videoları yalnız 1. turda kaydedilir (2-5. turlarda `--no_video`). Video yazma süresi hız
   ölçümüne girmez; yalnız toplam süreyi kısaltır.
+- **Sıra dengeleme:** Tur 1-2'de sıra v8s→26m; Tur 3 ters sırada, Tur 4 ve 5 farklı noktadan başlar. Böylece turun başı/sonu
+  etkisi (ör. sona doğru biraz daha sıcak) hep aynı modele yazılmaz.
 - **Her tur ayrı dosyaya** yazılır (`..._tur1.tsv` ... `..._tur5.tsv`); ekran çıktısı da `kosu_log_turN.txt`'ye kaydedilir.
 - **Turlar arasında:** Aynı gün devam ediyorsan bir sonraki turu hemen başlatabilirsin (son modelden sonra zaten 5 dk mola var).
   **Başka bir gün devam ediyorsan:** önce 0, 1 ve 2. adımları (hazırlık, terminal, ısınma + 5 dk bekleme) tekrarla,
@@ -68,17 +70,17 @@ caffeinate -i sh -c 'for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt
 
 **Tur 3**
 ```bash
-caffeinate -i sh -c 'for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur 3/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur3.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur3.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur3.txt
+caffeinate -i sh -c 'for m in yoloe-26m-seg.pt yoloe-26s-seg.pt yoloe-11m-seg.pt yoloe-11s-seg.pt yoloe-v8m-seg.pt yoloe-v8s-seg.pt; do echo "=== Tur 3/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur3.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur3.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur3.txt
 ```
 
 **Tur 4**
 ```bash
-caffeinate -i sh -c 'for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur 4/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur4.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur4.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur4.txt
+caffeinate -i sh -c 'for m in yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt yoloe-v8s-seg.pt yoloe-v8m-seg.pt; do echo "=== Tur 4/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur4.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur4.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur4.txt
 ```
 
 **Tur 5**
 ```bash
-caffeinate -i sh -c 'for m in yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt yoloe-26s-seg.pt yoloe-26m-seg.pt; do echo "=== Tur 5/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur5.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur5.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur5.txt
+caffeinate -i sh -c 'for m in yoloe-26s-seg.pt yoloe-26m-seg.pt yoloe-v8s-seg.pt yoloe-v8m-seg.pt yoloe-11s-seg.pt yoloe-11m-seg.pt; do echo "=== Tur 5/5: $m ($(date +%H:%M)) ==="; python3 eval_vp.py --root $UAV --model $m --no_video --tester "Hande" --out results_mac_uav123_tur5.tsv; python3 eval_vp.py --dataset dronedet --model $m --tester "Hande" --out results_mac_dronedet_tur5.tsv; sleep 300; done' 2>&1 | tee -a kosu_log_tur5.txt
 ```
 
 Komut satırı geri geldiğinde o tur bitmiş demektir. Koşu sürerken Mac'i kullanma.

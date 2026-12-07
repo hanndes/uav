@@ -1,7 +1,5 @@
 # veri setleri ve videolar
-datasets/
 uav_data/
-test_icin_sectiklerimiz/
 *.zip
 *.mp4
 videos/

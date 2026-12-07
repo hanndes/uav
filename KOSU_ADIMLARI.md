@@ -8,9 +8,17 @@ Hepsini **aynı terminal penceresinde** sırayla çalıştır. Bir komut bitmede
 ---
 
 ## 0. Hazırlık
-- Mac şarjda, Düşük Güç Modu kapalı.
-- Terminal dışında tüm uygulamalar kapalı (tarayıcı, GitHub Desktop, PyCharm...). Koşu sürerken Mac'i kullanma.
-- Mac soğuk.
+Donanım: MacBook Pro, Apple M5 Pro, 16 GB. Raporda ölçüm koşulu olarak bunu yaz:
+"adaptöre bağlı, Enerji Modu Yüksek Güç".
+
+- Güç adaptörü takılı (menü çubuğundaki pil simgesi → "Güç Kaynağı: Güç Adaptörü").
+- **Enerji Modu: Yüksek Güç** (pil simgesi → Enerji Modu). Fanı gerektiğinde kendisi hızlandırır, ayrı fan uygulaması gerekmez.
+  Isınmadan son hız tekrarına kadar bu ayarı **değiştirme**.
+- Terminal dışında **tüm uygulamaları kapat**: tarayıcı, GitHub Desktop, PyCharm ve **Claude** da (pil menüsünde
+  "Önemli Ölçüde Enerji Kullananlar" listesinde görünüyordu). Bu dosyayı Claude olmadan okumak için terminalde
+  `open KOSU_ADIMLARI.md` ya da Finder'da seçip boşluk tuşu.
+- Koşu sürerken Mac'i kullanma.
+- Mac soğuk olsun; sert, düz bir yüzeyde çalıştır.
 
 ## 1. Terminali hazırla
 Terminali kapatırsan bu adımı tekrar çalıştır, yoksa veri bulunamaz.

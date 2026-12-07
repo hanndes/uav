@@ -67,8 +67,10 @@ Doğruluk sonuçları (mIoU, Success, Recall) donanımdan ve koşullardan etkile
 Hız sonuçları (Latency, FPS, hız oranı) ise ısınmaya ve arka plan işlerine duyarlıdır; aşağıdaki adımlar bunun için.
 
 #### 0. Hazırlık
-- Bilgisayar **şarja takılı**, Mac'te **Düşük Güç Modu kapalı**. Enerji modunu koşu boyunca değiştirme.
-- Terminal dışındaki **tüm uygulamaları kapat** (tarayıcı, GitHub Desktop, IDE...). Koşu sürerken bilgisayarı kullanma.
+- Bilgisayar **şarja takılı**. Mac'te **Enerji Modu: Yüksek Güç** (pil menüsü; Pro/Max çipli MacBook Pro'larda var, yoksa en azından
+  Düşük Güç kapalı). Fanı gerektiğinde kendisi hızlandırır, ayrı fan uygulaması gerekmez. Enerji modunu koşu boyunca değiştirme.
+- Terminal dışındaki **tüm uygulamaları kapat** (tarayıcı, GitHub Desktop, IDE, Claude...). Koşu sürerken bilgisayarı kullanma.
+- Raporda ölçüm koşulunu yaz: cihaz, çip, bellek, enerji modu, adaptöre bağlı mı (script tabloya yalnız "Apple arm (MPS)" yazar).
 - Bilgisayar **soğuk** olsun. Sert, düz bir yüzeyde çalıştır.
 
 #### 1. Terminali hazırla
